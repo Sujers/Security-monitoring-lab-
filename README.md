@@ -23,10 +23,7 @@ All virtual machines run inside a dedicated VirtualBox **NAT Network** (`10.10.1
 | **Wazuh SIEM Server** | Ubuntu Server 24.04 LTS | `10.10.10.10` | 4 | 8 GB | Collects logs, indexes events, and hosts the web dashboard |
 | **Monitored Endpoint** | Windows 10/11 or Ubuntu | `10.10.10.20` | 2 | 4 GB | Target workstation running the Wazuh Agent (+ Sysmon) |
 | **Attack Simulator** | Kali Linux | `10.10.10.30` | 2 | 2 GB | Runs controlled scans and login tests to generate alerts |
-
-> **📸 Add Your Photo Here:** Upload a screenshot of your VirtualBox Manager window or a simple network diagram to your `/images` folder and link it below.
-> 
-> ![Lab Topology](images/lab-architecture.png)
+<img width="1344" height="756" alt="Topology" src="https://github.com/user-attachments/assets/919d2e96-dd69-4adc-bc7d-9cadbf8e469a" />
 
 ---
 
@@ -37,8 +34,8 @@ All virtual machines run inside a dedicated VirtualBox **NAT Network** (`10.10.1
 2. Open the **NAT Networks** tab and click **Create** (name it `SocLabNet`).
 3. Set the **IPv4 Prefix** to `10.10.10.0/24` and make sure **Enable DHCP** is checked.
 4. For every VM you create below, open its **Settings > Network**, change **Attached to** to `NAT Network`, and pick `SocLabNet`.
+<img width="1344" height="756" alt="Step1 VM creation" src="https://github.com/user-attachments/assets/dc579a47-c472-438f-9dd1-7e839d5c2e35" />
 
-> ![VirtualBox NAT Network Settings](images/virtualbox-network.png)
 
 ---
 
@@ -51,8 +48,8 @@ All virtual machines run inside a dedicated VirtualBox **NAT Network** (`10.10.1
    curl -sO [https://packages.wazuh.com/4.14/wazuh-install.sh](https://packages.wazuh.com/4.14/wazuh-install.sh) && sudo bash ./wazuh-install.sh -a
    ```
 4. Save the `admin` password printed at the end of the installation, then open `https://10.10.10.10` in your browser to access the dashboard.
+<img width="1344" height="756" alt="wazuh dashboard" src="https://github.com/user-attachments/assets/65f1fa9a-2c32-42f0-a3f6-922625f96096" />
 
-> ![Wazuh Dashboard Overview](images/wazuh-dashboard.png)
 
 ---
 
@@ -61,16 +58,14 @@ All virtual machines run inside a dedicated VirtualBox **NAT Network** (`10.10.1
 2. In the Wazuh Web Dashboard, go to **Endpoints > Deploy new agent**.
 3. Choose your endpoint's OS, enter `10.10.10.10` as the server address, and run the generated install command on the endpoint as Administrator/root.
 4. Start the agent service (`NET START WazuhSvc` on Windows or `sudo systemctl enable --now wazuh-agent` on Linux).
-
-> ![Active Endpoint in Wazuh](images/wazuh-active-agent.png)
+<img width="1344" height="756" alt="active endpoint" src="https://github.com/user-attachments/assets/06e6900c-41dd-4041-a118-881e635f02c5" />
 
 ---
 
 ### Step 4: Add Kali Linux & Take Clean Snapshots
 1. Import the pre-built **Kali Linux VirtualBox image** (`10.10.10.30`) and attach it to `SocLabNet`.
 2. **Important Practice Habit:** Before running any tests, shut down or pause your VMs and click **Snapshots > Take** (`Clean_Baseline`) in VirtualBox. This lets you roll back the entire lab in seconds if anything breaks.
-
-> ![VirtualBox Clean Snapshots](images/virtualbox-snapshots.png)
+<img width="1344" height="756" alt="step 4 - kali snaps" src="https://github.com/user-attachments/assets/d7b97f3e-e276-43fc-bd6b-2ec2c645d78a" />
 
 ---
 
@@ -83,14 +78,14 @@ Once all three VMs were online and snapshotted, I ran two basic simulations from
 * **What Happened:** Simulated an attacker scanning for open ports and running services.
 * **Wazuh Observation:** Reviewed firewall/connection events and anomalous network probes under **Threat Hunting**.
 
-> ![Nmap Detection Screenshot](images/alert-nmap-scan.png)
+<img width="1344" height="756" alt="nmap testing" src="https://github.com/user-attachments/assets/9352415c-1073-4a82-b5f5-60250539fd68" />
 
 ### 2. Brute-Force Login Simulation (`hydra`)
 * **Command Run on Kali:** `hydra -l testuser -P /usr/share/wordlists/rockyou.txt ssh://10.10.10.20` *(or `rdp://10.10.10.20` on Windows)*
 * **What Happened:** Generated rapid failed authentication attempts against the endpoint.
 * **Wazuh Observation:** Triggered high-severity authentication failure alerts mapped to **MITRE ATT&CK T1110 (Brute Force)**.
 
-> ![Brute Force Alert Screenshot](images/alert-brute-force.png)
+<img width="1344" height="756" alt="bruteforce" src="https://github.com/user-attachments/assets/44cf2810-1785-4028-a51f-1294f1193772" />
 
 ---
 
